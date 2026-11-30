@@ -59,6 +59,11 @@ var (
 	// token. The two must never share a channel.
 	ErrEmptySecret = fmt.Err("jwt", "secret", "empty")
 
+	// ErrShortSecret: the HMAC secret has fewer than MinSecretBytes bytes. A short secret
+	// is guessable offline from one token, so signing or verifying with it is a caller
+	// bug, reported like ErrEmptySecret (SECURITY B2).
+	ErrShortSecret = fmt.Err("jwt", "secret", "shorter than 32 bytes")
+
 	// ErrEmptySubject: a token that authenticates nobody is never what the caller meant.
 	ErrEmptySubject = fmt.Err("jwt", "subject", "empty")
 
@@ -187,9 +192,23 @@ func (c Claims) AllowsAudience(aud string) bool { return c.Aud == aud }
 
 // Sign returns a signed HS256 token. It refuses to mint a forgeable or meaningless
 // token rather than handing back one that merely looks fine.
-func Sign(secret []byte, c Claims) (string, error) {
+// MinSecretBytes is the shortest HMAC secret Sign and Verify accept: 256 bits, the size of the HS256 output.
+const MinSecretBytes = 32
+
+// checkSecret: empty → ErrEmptySecret, shorter than MinSecretBytes → ErrShortSecret.
+func checkSecret(secret []byte) error {
 	if len(secret) == 0 {
-		return "", ErrEmptySecret
+		return ErrEmptySecret
+	}
+	if len(secret) < MinSecretBytes {
+		return ErrShortSecret
+	}
+	return nil
+}
+
+func Sign(secret []byte, c Claims) (string, error) {
+	if err := checkSecret(secret); err != nil {
+		return "", err
 	}
 	if c.Sub == "" {
 		return "", ErrEmptySubject
@@ -222,8 +241,8 @@ func Sign(secret []byte, c Claims) (string, error) {
 // inside the untrusted token is the classic alg-confusion vulnerability — it is how
 // `{"alg":"none"}` forgeries get accepted. Do not "fix" this by parsing the header.
 func Verify(secret []byte, token string) (Claims, Outcome, error) {
-	if len(secret) == 0 {
-		return Claims{}, Forged, ErrEmptySecret
+	if err := checkSecret(secret); err != nil {
+		return Claims{}, Forged, err
 	}
 
 	parts := fmt.Split(token, ".")
@@ -255,8 +274,8 @@ func VerifyAny(secrets [][]byte, token string) (Claims, Outcome, error) {
 		return Claims{}, Forged, ErrEmptySecret
 	}
 	for _, s := range secrets {
-		if len(s) == 0 {
-			return Claims{}, Forged, ErrEmptySecret
+		if err := checkSecret(s); err != nil {
+			return Claims{}, Forged, err
 		}
 	}
 

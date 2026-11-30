@@ -18,6 +18,7 @@ func RunJWTTests(t *testing.T) {
 	t.Run("ZeroOutcomeIsForged", test_ZeroOutcomeIsForged)
 	t.Run("ExpiredIsNotForged", test_ExpiredIsNotForged)
 	t.Run("RejectsEmptySecret", test_RejectsEmptySecret)
+	t.Run("RejectsShortSecret", test_RejectsShortSecret)
 	t.Run("RejectsEmptySubject", test_RejectsEmptySubject)
 	t.Run("RejectsWrongSecret", test_RejectsWrongSecret)
 	t.Run("RejectsTamperedPayload", test_RejectsTamperedPayload)
@@ -211,9 +212,10 @@ func test_Interop(t *testing.T) {
 	// Generated with external tool:
 	// Header:  {"alg":"HS256","typ":"JWT"}
 	// Payload: {"sub":"u1","exp":2524608000,"iat":1514764800}
-	// Secret:  "secret"
-	const knownToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MSIsImV4cCI6MjUyNDYwODAwMCwiaWF0IjoxNTE0NzY0ODAwfQ.wvlTazsZyqSxT3lGtB95XwkK1S3GTnxP5CTPTksIC2c"
-	knownSecret := []byte("secret")
+	// Secret:  "interop-secret-0123456789abcdef!" (32 bytes: jwt.MinSecretBytes)
+	// Signature computed with Python's hmac + hashlib.sha256, independently of this package.
+	const knownToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1MSIsImV4cCI6MjUyNDYwODAwMCwiaWF0IjoxNTE0NzY0ODAwfQ.Imm0GxeD6tVb1xzDzOWwMzikpx3VObIYRE8vNxbenQE"
+	knownSecret := []byte("interop-secret-0123456789abcdef!")
 
 	// 1. Known token must verify
 	c, out, err := jwt.Verify(knownSecret, knownToken)
@@ -498,4 +500,25 @@ func split3(t *testing.T, token string) [3]string {
 	}
 	out[2] = token[start:]
 	return out
+}
+
+// testSecret32 is a test HMAC secret of exactly jwt.MinSecretBytes.
+var testSecret32 = []byte("test-secret-0123456789abcdef-32b")
+
+// A secret under 32 bytes is guessable offline from one token: Sign, Verify and VerifyAny refuse it (SECURITY B2).
+func test_RejectsShortSecret(t *testing.T) {
+	short := []byte("secret")
+	if _, err := jwt.Sign(short, jwt.NewClaims("u1", 3600)); err != jwt.ErrShortSecret {
+		t.Errorf("Sign with a 6-byte secret: got %v, want ErrShortSecret", err)
+	}
+	tok, err := jwt.Sign(testSecret32, jwt.NewClaims("u1", 3600))
+	if err != nil {
+		t.Fatalf("Sign with a 32-byte secret: %v", err)
+	}
+	if _, _, err := jwt.Verify(short, tok); err != jwt.ErrShortSecret {
+		t.Errorf("Verify with a 6-byte secret: got %v, want ErrShortSecret", err)
+	}
+	if _, _, err := jwt.VerifyAny([][]byte{testSecret32, short}, tok); err != jwt.ErrShortSecret {
+		t.Errorf("VerifyAny with a short secret in the list: got %v, want ErrShortSecret", err)
+	}
 }

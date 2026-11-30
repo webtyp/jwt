@@ -90,7 +90,7 @@ func test_AssertionHandSignedPayloads(t *testing.T) {
 		{"exp-iat = 61", "a", "a", "aud", "jti", "POST", "url", 0, 61},
 	}
 
-	tok, _ := jwt.Sign([]byte("secret"), jwt.NewClaims("u1", 3600))
+	tok, _ := jwt.Sign(testSecret32, jwt.NewClaims("u1", 3600))
 	cTmp, _ := jwt.DecodeUnverified(tok)
 	n := cTmp.Iat
 
@@ -122,7 +122,7 @@ func test_AssertionHandSignedPayloads(t *testing.T) {
 
 func test_AssertionFutureIat(t *testing.T) {
 	pub, priv, _ := asym.GenerateKeyPair()
-	tok, _ := jwt.Sign([]byte("secret"), jwt.NewClaims("u1", 3600))
+	tok, _ := jwt.Sign(testSecret32, jwt.NewClaims("u1", 3600))
 	cTmp, _ := jwt.DecodeUnverified(tok)
 	n := cTmp.Iat
 	a := jwt.ClientAssertion{
@@ -145,7 +145,7 @@ func test_AssertionFutureIat(t *testing.T) {
 
 func test_AssertionExpired(t *testing.T) {
 	pub, priv, _ := asym.GenerateKeyPair()
-	tok, _ := jwt.Sign([]byte("secret"), jwt.NewClaims("u1", 3600))
+	tok, _ := jwt.Sign(testSecret32, jwt.NewClaims("u1", 3600))
 	cTmp, _ := jwt.DecodeUnverified(tok)
 	n := cTmp.Iat
 	a := jwt.ClientAssertion{
