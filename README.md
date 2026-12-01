@@ -137,7 +137,7 @@ The library refuses rather than returning something that merely looks fine:
 
 | Refused | Why |
 |---|---|
-| empty secret | HMAC over an empty key is valid math — it mints tokens **anyone can forge** |
+| secret shorter than `MinSecretBytes` (32) — `ErrShortSecret` | a short HMAC key can be brute-forced from a single captured token |
 | empty subject | a token that authenticates nobody would let `""` through as an identity |
 | token without `exp` | it is malformed, not eternal |
 | any signature mismatch | compared in constant time (`crypto.HMACEqual`) |
