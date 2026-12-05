@@ -8,7 +8,7 @@ require (
 	webtyp.com/fmt v1.0.2
 	webtyp.com/json v0.5.40
 	webtyp.com/model v0.2.23
-	webtyp.com/time v0.6.4
+	webtyp.com/time v0.6.8
 )
 
 require (
