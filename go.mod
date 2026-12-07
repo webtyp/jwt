@@ -7,7 +7,7 @@ require (
 	webtyp.com/crypto v0.0.34
 	webtyp.com/fmt v1.0.3
 	webtyp.com/json v0.5.40
-	webtyp.com/model v0.2.30
+	webtyp.com/model v0.2.31
 	webtyp.com/time v0.6.8
 )
 
