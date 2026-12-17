@@ -13,6 +13,6 @@ require (
 
 require (
 	webtyp.com/await v0.1.2 // indirect
-	webtyp.com/calendar v0.1.0 // indirect
+	webtyp.com/calendar v0.1.1 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 )
