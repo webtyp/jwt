@@ -13,6 +13,7 @@
     "malformed": ["mal formado", "格式错误", "विकृत", "مشوه", "malformado", "malformé", "missgestaltet", "искаженный"],
     "missing-claims": ["reclamos faltantes", "缺失声明", "दावे गायब", "مطالبات مفقودة", "reivindicações ausentes", "réclamations manquantes", "fehlende Ansprüche", "недостающие требования"],
     "secret": ["secreto", "秘密", "गुप्त", "سر", "segredo", "secret", "Geheimnis", "секрет"],
+    "shorter than 32 bytes": ["más corto que 32 bytes", "短于 32 字节", "32 बाइट से छोटा", "أقصر من 32 بايت", "menor que 32 bytes", "plus court que 32 octets", "kürzer als 32 Bytes", "короче 32 байт"],
     "subject": ["asunto", "主题", "विषय", "موضوع", "assunto", "sujet", "Thema", "предмет"],
     "token": ["token", "代币", "टोकन", "رمز", "token", "jeton", "Token", "токен"]
   }
